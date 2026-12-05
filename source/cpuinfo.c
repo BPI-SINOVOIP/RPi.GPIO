@@ -37,7 +37,7 @@ SOFTWARE.
 
 #ifdef BPI
 extern int bpi_found;
-extern int bpi_get_rpi_info();
+extern int bpi_get_rpi_info(rpi_info *info);
 #endif
 
 int get_rpi_info(rpi_info *info)
