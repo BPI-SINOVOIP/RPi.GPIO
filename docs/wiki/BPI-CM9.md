@@ -29,7 +29,7 @@ The backend maps the GPIO pages through `/dev/mem`, so the kernel needs `CONFIG_
 | 8 | UART_E TX | GPIOD_8 | 636 | 15 | 14 | free (controller not enabled) |
 | 10 | UART_E RX | GPIOD_9 | 637 | 16 | 15 | free (controller not enabled) |
 | 11 | GPIO | GPIOD_16 | 644 | 0 | 17 | free |
-| 12 | GPIO | GPIOA_1 | 577 | 1 | 18 | TDM-B |
+| 12 | GPIO | GPIOA_1 | 577 | 1 | 18 | free (TDM-B before v2.5) |
 | 13 | GPIO | GPIOD_5 | 633 | 2 | 27 | IR receiver |
 | 15 | GPIO | GPIOD_4 | 632 | 3 | 22 | free |
 | 16 | GPIO | GPIOD_11 | 639 | 4 | 23 | PWM-G |
@@ -42,15 +42,15 @@ The backend maps the GPIO pages through `/dev/mem`, so the kernel needs `CONFIG_
 | 26 | SPI_C SS0 | GPIOA_11 | 587 | 11 | 7 | free (controller not enabled) |
 | 27 | GPIO | GPIOA_18 | 594 | 30 | 0 | free |
 | 28 | GPIO | GPIOA_19 | 595 | 31 | 1 | free |
-| 29 | GPIO | GPIOA_5 | 581 | 21 | 5 | TDM-B |
-| 31 | GPIO | GPIOA_4 | 580 | 22 | 6 | TDM-B |
+| 29 | GPIO | GPIOA_5 | 581 | 21 | 5 | free (TDM-B before v2.5) |
+| 31 | GPIO | GPIOA_4 | 580 | 22 | 6 | free (TDM-B before v2.5) |
 | 32 | GPIO | GPIOA_15 | 591 | 26 | 12 | free |
-| 33 | GPIO | GPIOA_3 | 579 | 23 | 13 | TDM-B |
-| 35 | GPIO | GPIOA_2 | 578 | 24 | 19 | TDM-B |
+| 33 | GPIO | GPIOA_3 | 579 | 23 | 13 | free (TDM-B before v2.5) |
+| 35 | GPIO | GPIOA_2 | 578 | 24 | 19 | free (TDM-B before v2.5) |
 | 36 | GPIO | GPIOA_14 | 590 | 27 | 16 | free |
-| 37 | GPIO | GPIOA_0 | 576 | 25 | 26 | TDM-B |
-| 38 | GPIO | GPIOA_7 | 583 | 28 | 20 | TDM-B |
-| 40 | GPIO | GPIOA_6 | 582 | 29 | 21 | TDM-B |
+| 37 | GPIO | GPIOA_0 | 576 | 25 | 26 | free (TDM-B before v2.5) |
+| 38 | GPIO | GPIOA_7 | 583 | 28 | 20 | free (TDM-B before v2.5) |
+| 40 | GPIO | GPIOA_6 | 582 | 29 | 21 | free (TDM-B before v2.5) |
 
 Power and ground pins (1, 2, 4, 6, 9, 14, 17, 20, 25, 30, 34, 39) are not GPIOs.
 
@@ -62,9 +62,9 @@ Power and ground pins (1, 2, 4, 6, 9, 14, 17, 20, 25, 30, 34, 39) are not GPIOs.
 
 ## Default device-tree owners
 
-The current CM7 device tree claims some header pads for other functions:
+The CM7 device tree claims some header pads for other functions:
 
-- GPIOA_0..GPIOA_7 (physical 37, 12, 35, 33, 31, 29, 40, 38) are muxed to the TDM-B audio interface, although the CM7 carrier has no codec on it.
+- GPIOA_0..GPIOA_7 (physical 37, 12, 35, 33, 31, 29, 40, 38) were muxed to the TDM-B audio interface in images before v2.5, although the CM7 carrier has no codec on it; the idle state also drove GPIOA_1..GPIOA_7 low. The v2.5 CM7 device tree drops the TDM-B pad mux, so these pads are free GPIOs.
 - GPIOD_5 (physical 13) is the IR receiver input; GPIOD_11 (physical 16) is PWM-G.
 - GPIOD_4 (physical 15) was the 32.768 kHz RTC clock input in images before v2.5. The CM7 carrier has no 32 kHz source, so v2.5 clocks the RTC from the 24 MHz crystal and releases the pad.
 - I2C_I (physical 3/5), SPI_C (19/21/23/26) and UART_E (8/10) are not enabled, so no `/dev/i2c-*`, `/dev/spidev*` or `/dev/tty*` node exists for them. The library reports the board I2C/SPI device as unsupported instead of opening a generic node.
@@ -90,19 +90,19 @@ GPIO.cleanup()
 
 ## Hardware validation (2026-12-05)
 
-Setup: BPI-CM9 v00 core board on the CM7 carrier, nothing connected to the 40-pin header. Development image Armbian 26.11.4 noble (BPI-CM9 v2.5 pre-release), vendor kernel `6.12.69-amlogic` with the distribution-complete configuration, Device Tree model `BPI-CM9 + CM7`. `gpiodetect` reports `GPIOA` (20 lines) and `GPIOD` (18 lines); `/dev/mem` is `crw-r----- root kmem`. Libraries: `wiringpi` 3.19 and `python3-rpi.gpio-bpi` 0.7.1+bpi1, built on the board from this source; RPi.GPIO reports `Banana Pi CM9[Amlogic A311Y3]`, 4096MB.
+Setup: BPI-CM9 v00 core board on the CM7 carrier, nothing connected to the 40-pin header. Development image Armbian 26.11.4 noble (BPI-CM9 v2.5 pre-release), vendor kernel `6.12.69-amlogic` with the distribution-complete configuration (`CONFIG_IO_STRICT_DEVMEM` unset, no `iomem=relaxed`), Device Tree model `BPI-CM9 + CM7` with the v2.5 TDM-B change. `gpiodetect` reports `GPIOA` (20 lines) and `GPIOD` (18 lines); `/dev/mem` is `crw-r----- root kmem`. Libraries: `wiringpi` 3.19 and `python3-rpi.gpio-bpi` 0.7.1+bpi1, built on the board from this source; RPi.GPIO reports `Banana Pi CM9[Amlogic A311Y3]`, 4096MB.
 
-All 18 header pads that no kernel driver owns (physical 3, 5, 7, 8, 10, 11, 15, 18, 19, 21, 22, 23, 24, 26, 27, 28, 32 and 36) were checked:
+All 26 header pads that no kernel driver owns (physical 3, 5, 7, 8, 10, 11, 12, 15, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29, 31, 32, 33, 35, 36, 37, 38 and 40) were checked:
 
 | Check | Result |
 | --- | --- |
-| wiringPi: internal pull-up, then pull-down, read back | 1 / 0 on 13 pads; 1 / 1 on 3, 5, 27, 28 (external pull-ups); 0 / 0 on 7 (open drain) |
+| wiringPi: internal pull-up, then pull-down, read back | 1 / 0 on 21 pads; 1 / 1 on 3, 5, 27, 28 (external pull-ups); 0 / 0 on 7 (open drain) |
 | The same pull settings read through the kernel (`gpioget`) | identical to wiringPi on every pad |
-| wiringPi: output 1 / 0, read back | 1 / 0 on 17 pads; 0 / 0 on 7 (open drain, no pull-up) |
-| Kernel drives 1 / 0 (`gpioset`), wiringPi reads | 1 / 0 on 17 pads; 0 / 0 on 7 |
-| RPi.GPIO BOARD mode: pull-up/pull-down/output/`gpio_function` | 16 of 16 pads as expected (27/28 are rejected, see below) |
-| RPi.GPIO BCM mode, including BCM 0/1 | 18 of 18 channels as expected |
+| wiringPi: output 1 / 0, read back | 1 / 0 on 25 pads; 0 / 0 on 7 (open drain, no pull-up) |
+| Kernel drives 1 / 0 (`gpioset`), wiringPi reads | 1 / 0 on 25 pads; 0 / 0 on 7 |
+| RPi.GPIO BOARD mode: pull-up/pull-down/output/`gpio_function` | 24 of 24 pads as expected (27/28 are rejected, see below) |
+| RPi.GPIO BCM mode, including BCM 0/1 | 26 of 26 channels as expected |
 
 As on a Raspberry Pi, RPi.GPIO rejects BOARD channels 27 and 28 (the ID EEPROM pins); use BCM 0 and 1 for them.
 
-Not validated: edge interrupts, PWM, alternate functions, the header I2C/SPI/UART buses, the pads owned by TDM-B/IR/PWM-G, and IO voltage levels.
+Not validated: edge interrupts, PWM, alternate functions, the header I2C/SPI/UART buses, the pads owned by IR/PWM-G, and IO voltage levels.
