@@ -29,7 +29,7 @@ ALLOWED_STATUSES = {
     "out-of-scope",
 }
 EXPECTED_CATALOG_IDS = [
-    *(f"L{number:02d}" for number in range(1, 83)),
+    *(f"L{number:02d}" for number in range(1, 84)),
     *(f"O{number:02d}" for number in range(1, 29)),
 ]
 

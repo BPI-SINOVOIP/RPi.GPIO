@@ -193,7 +193,7 @@ This section supersedes stale discovery statements in the 2026-06-01 batches.
 The two repositories now ship `tools/audit-bpi-support.py` and a CI job. The
 audit verifies contiguous model IDs, display-name coverage, unique detection
 names, safe R3/R4 Mini exclusion ordering, every referenced 64-entry pin map,
-the complete 110-product catalog and optional peer-repository parity.
+the complete 111-product catalog and optional peer-repository parity.
 
 The first full audit corrected four drift defects: the missing WiringPi M6
 display name, two missing `-1` sentinels at the end of the RPi.GPIO P2 Pro

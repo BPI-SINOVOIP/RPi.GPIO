@@ -7,6 +7,7 @@
 - [Complete Board Catalog](Complete-Board-Catalog)
 - [OpenWrt One GPIO](OpenWrt-One)
 - [K3 Pico-ITX GPIO](K3-Pico-ITX)
+- [BPI-CM9 GPIO](BPI-CM9)
 - [Numbering and Detection](Numbering-and-Detection)
 - [Porting a New Board](Porting-a-New-Board)
 - [Hardware Validation](Hardware-Validation)

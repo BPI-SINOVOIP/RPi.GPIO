@@ -808,4 +808,5 @@ const int physToGpio_BP [64] =
 #include "bpi-r4pro.h"
 #include "openwrt-one.h"
 #include "k3-pico-itx.h"
+#include "bpi-cm9.h"
 #endif

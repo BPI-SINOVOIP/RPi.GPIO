@@ -107,7 +107,8 @@ static volatile uint32_t *gpio_map;
 #define BPI_MODEL_K230D_ZERO 110
 #define BPI_MODEL_OPENWRT_ONE 111
 #define BPI_MODEL_K3_PICO_ITX 112
-#define BPI_MODELS_MAX       113
+#define BPI_MODEL_CM9        113
+#define BPI_MODELS_MAX       114
 
 #define BPI_MAKER_SINOVOIP    6
 
@@ -197,6 +198,27 @@ static volatile uint32_t *gpio_map;
 #define MESON_GPIOAO_PUEN_REG_OFFSET		0x10C
 #define MESON_GPIOAO_MUX_REG0_OFFSET		0x105
 #define MESON_GPIOAO_MUX_REG1_OFFSET		0x106
+
+/* Amlogic A9 (A311Y3) GPIO, BPI-CM9 */
+#define MESON_A9_PERIPHS_BASE_ADDR		0xFE004000
+#define MESON_A9_AOBUS_BASE_ADDR		0xFFA04000
+#define MESON_A9_GPIOA_PIN_START		576
+#define MESON_A9_GPIOA_PIN_END			595
+#define MESON_A9_GPIOD_PIN_START		628
+#define MESON_A9_GPIOD_PIN_END			645
+/* 32-bit word offsets inside the mapped pinctrl pages */
+#define MESON_A9_GPIOA_REG_BASE			(0x280 / 4)
+#define MESON_A9_GPIOA_MUX_BASE			(0x040 / 4)
+#define MESON_A9_GPIOD_REG_BASE			(0x05C / 4)
+#define MESON_A9_GPIOD_MUX_BASE			(0x008 / 4)
+#define MESON_A9_GPIOD16_MUX_REG		(0x010 / 4)	/* GPIOC mux register, bits 3:0 */
+#define MESON_A9_GPIOD17_MUX_REG		(0x004 / 4)	/* GPIOAO mux register 1, bits 23:20 */
+#define MESON_A9_GPIOD17_MUX_SHIFT		20
+#define MESON_A9_REG_IN				0
+#define MESON_A9_REG_OUT			1
+#define MESON_A9_REG_DIR			2	/* 1 = input */
+#define MESON_A9_REG_PULLEN			3
+#define MESON_A9_REG_PULL			4	/* 1 = pull-up */
 
 #define SPACEMIT_GPIO_BASE_ADDR		0xD4019000
 #define SPACEMIT_PINCTRL_BASE_ADDR		0xD401E000
@@ -455,6 +477,7 @@ int bpi_found_mtk_v2 = 0;
 int bpi_found_mtk_mt7622 = 0;
 int bpi_found_sun50iw9 = 0;
 int bpi_found_meson = 0;
+static int meson_is_a9 = 0;
 int bpi_found_spacemit = 0;
 static int spacemit_is_k3 = 0;
 int bpi_found_renesas = 0;
@@ -657,6 +680,7 @@ char *piModelNames [BPI_MODELS_MAX] =
   [BPI_MODEL_K230D_ZERO] = "Banana Pi CanMV-K230D-Zero[Kendryte K230D]",
   [BPI_MODEL_OPENWRT_ONE] = "OpenWrt One[MT7981B]",
   [BPI_MODEL_K3_PICO_ITX] = "K3 Pico-ITX[SpacemiT K3]",
+  [BPI_MODEL_CM9]     = "Banana Pi CM9[Amlogic A311Y3]",
 } ;
 
 char *piRevisionNames [16] =
@@ -822,6 +846,10 @@ struct BPIBoards bpiboard [] =
   { "banana-pi-cm4io", 11501, BPI_MODEL_CM4IO, 1, 3, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM4IO, physToGpio_BPI_CM4IO, pinTobcm_BPI_CM4IO 	},
   { "bpi-cm4",     11501, BPI_MODEL_CM4IO, 1, 3, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM4IO, physToGpio_BPI_CM4IO, pinTobcm_BPI_CM4IO 	},
   { "bananapicm4", 11501, BPI_MODEL_CM4IO, 1, 3, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM4IO, physToGpio_BPI_CM4IO, pinTobcm_BPI_CM4IO 	},
+  { "bpi-cm9",     14601, BPI_MODEL_CM9, 1, 4, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM9, physToGpio_BPI_CM9, pinTobcm_BPI_CM9 	},
+  { "bananapicm9", 14601, BPI_MODEL_CM9, 1, 4, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM9, physToGpio_BPI_CM9, pinTobcm_BPI_CM9 	},
+  { "bananapi-cm9", 14601, BPI_MODEL_CM9, 1, 4, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM9, physToGpio_BPI_CM9, pinTobcm_BPI_CM9 	},
+  { "banana-pi-cm9", 14601, BPI_MODEL_CM9, 1, 4, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM9, physToGpio_BPI_CM9, pinTobcm_BPI_CM9 	},
   { "bpi-cm5pro",  12101, BPI_MODEL_CM5PRO, 1, 3, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM5PRO, physToGpio_BPI_CM5PRO, pinTobcm_BPI_CM5PRO 	},
   { "bpi-cm5-pro", 12101, BPI_MODEL_CM5PRO, 1, 3, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM5PRO, physToGpio_BPI_CM5PRO, pinTobcm_BPI_CM5PRO 	},
   { "bpi-cm5pro-io", 12101, BPI_MODEL_CM5PRO, 1, 3, BPI_MAKER_SINOVOIP, 0, pinToGpio_BPI_CM5PRO, physToGpio_BPI_CM5PRO, pinTobcm_BPI_CM5PRO 	},
@@ -1145,6 +1173,13 @@ static struct BPIBoards *bpi_find_board_by_model_string(const char *hardware)
       strstr(hardware, "Banana Pi M2S") ||
       strstr(hardware, "BPI-M2S"))
     return bpi_find_board_by_name("bpi-m2s");
+
+  if (strstr(hardware, "BPI-CM9") ||
+      strstr(hardware, "Banana Pi CM9") ||
+      strstr(hardware, "BananaPi CM9") ||
+      strstr(hardware, "bananapicm9") ||
+      strstr(hardware, "bananapi-cm9"))
+    return bpi_find_board_by_name("bpi-cm9");
 
   if (strstr(hardware, "Bananapi BPI-CM4") ||
       strstr(hardware, "BananaPi BPI-CM4") ||
@@ -2145,12 +2180,144 @@ static void meson_update_reg(int pin, int offset, uint32_t clear, uint32_t set)
     *reg = regval;
 }
 
+struct meson_a9_pin {
+    volatile uint32_t *regs;   /* mapped pinctrl page */
+    int gpio;                  /* word offset of the bank input register */
+    int bit;                   /* line inside the bank */
+    int mux;                   /* word offset of the pin mux register */
+    unsigned int mux_shift;
+};
+
+static int meson_a9_lookup(int pin, struct meson_a9_pin *p)
+{
+    int n;
+
+    if (!meson_gpio_mapped())
+        return -1;
+
+    if (pin >= MESON_A9_GPIOA_PIN_START && pin <= MESON_A9_GPIOA_PIN_END) {
+        n = pin - MESON_A9_GPIOA_PIN_START;
+        p->regs = meson_gpio_map;
+        p->gpio = MESON_A9_GPIOA_REG_BASE;
+        p->bit = n;
+        p->mux = MESON_A9_GPIOA_MUX_BASE + n / 8;
+        p->mux_shift = (unsigned int)(n % 8) * 4;
+        return 0;
+    }
+
+    if (pin >= MESON_A9_GPIOD_PIN_START && pin <= MESON_A9_GPIOD_PIN_END) {
+        n = pin - MESON_A9_GPIOD_PIN_START;
+        p->regs = meson_gpioao_map;
+        p->gpio = MESON_A9_GPIOD_REG_BASE;
+        p->bit = n;
+        if (n == 16) {
+            /* GPIOD_16 is muxed through the GPIOC mux register */
+            p->mux = MESON_A9_GPIOD16_MUX_REG;
+            p->mux_shift = 0;
+        } else if (n == 17) {
+            /* GPIOD_17 is muxed through the second GPIOAO mux register */
+            p->mux = MESON_A9_GPIOD17_MUX_REG;
+            p->mux_shift = MESON_A9_GPIOD17_MUX_SHIFT;
+        } else {
+            p->mux = MESON_A9_GPIOD_MUX_BASE + n / 8;
+            p->mux_shift = (unsigned int)(n % 8) * 4;
+        }
+        return 0;
+    }
+
+    return -1;
+}
+
+static void meson_a9_update(volatile uint32_t *reg, uint32_t clear, uint32_t set)
+{
+    uint32_t regval = *reg;
+
+    regval &= ~clear;
+    regval |= set;
+    *reg = regval;
+}
+
+static void meson_a9_set_gpio_mode(int pin, int direction)
+{
+    struct meson_a9_pin p;
+
+    if (meson_a9_lookup(pin, &p) < 0)
+        return;
+
+    if (direction == INPUT)
+        meson_a9_update(p.regs + p.gpio + MESON_A9_REG_DIR, 0, 1u << p.bit);
+    else if (direction == OUTPUT)
+        meson_a9_update(p.regs + p.gpio + MESON_A9_REG_DIR, 1u << p.bit, 0);
+    else
+        return;
+
+    meson_a9_update(p.regs + p.mux, 0xFu << p.mux_shift, 0);
+}
+
+static int meson_a9_gpio_function(int pin)
+{
+    struct meson_a9_pin p;
+    uint32_t mode;
+
+    if (meson_a9_lookup(pin, &p) < 0)
+        return 0;
+
+    mode = (*(p.regs + p.mux) >> p.mux_shift) & 0xFu;
+    if (mode != 0)
+        return (int)mode + 1;
+
+    return (*(p.regs + p.gpio + MESON_A9_REG_DIR) & (1u << p.bit)) ? 0 : 1;
+}
+
+static void meson_a9_set_pullupdn(int pin, int pud)
+{
+    struct meson_a9_pin p;
+
+    if (meson_a9_lookup(pin, &p) < 0)
+        return;
+
+    if (pud == PUD_OFF) {
+        meson_a9_update(p.regs + p.gpio + MESON_A9_REG_PULLEN, 1u << p.bit, 0);
+        return;
+    }
+
+    meson_a9_update(p.regs + p.gpio + MESON_A9_REG_PULL, 1u << p.bit,
+                    pud == PUD_UP ? 1u << p.bit : 0);
+    meson_a9_update(p.regs + p.gpio + MESON_A9_REG_PULLEN, 0, 1u << p.bit);
+}
+
+static void meson_a9_output_gpio(int pin, int value)
+{
+    struct meson_a9_pin p;
+
+    if (meson_a9_lookup(pin, &p) < 0)
+        return;
+
+    meson_a9_update(p.regs + p.gpio + MESON_A9_REG_OUT,
+                    value == 0 ? 1u << p.bit : 0, value == 0 ? 0 : 1u << p.bit);
+}
+
+static int meson_a9_input_gpio(int pin)
+{
+    struct meson_a9_pin p;
+
+    if (meson_a9_lookup(pin, &p) < 0)
+        return 0;
+
+    return (*(p.regs + p.gpio + MESON_A9_REG_IN) & (1u << p.bit)) ? 1 : 0;
+}
+
 static void meson_set_gpio_mode(int pin, int direction)
 {
     int shift = meson_gpio_shift(pin);
     int mux = meson_gpio_mux_offset(pin);
     int fsel = meson_gpio_fsel_offset(pin);
     unsigned int mux_shift;
+
+    if (meson_is_a9) {
+        meson_a9_set_gpio_mode(pin, direction);
+        return;
+    }
 
     if (!meson_gpio_mapped() || shift < 0 || mux < 0 || fsel < 0)
         return;
@@ -2171,6 +2338,9 @@ int meson_gpio_function(int pin)
     unsigned int mux_shift;
     uint32_t mode;
 
+    if (meson_is_a9)
+        return meson_a9_gpio_function(pin);
+
     if (!meson_gpio_mapped() || shift < 0 || mux < 0 || fsel < 0)
         return 0;
 
@@ -2187,6 +2357,11 @@ void meson_set_pullupdn(int pin, int pud)
     int shift = meson_gpio_shift(pin);
     int puen = meson_gpio_puen_offset(pin);
     int pupd = meson_gpio_pupd_offset(pin);
+
+    if (meson_is_a9) {
+        meson_a9_set_pullupdn(pin, pud);
+        return;
+    }
 
     if (!meson_gpio_mapped() || shift < 0 || puen < 0 || pupd < 0)
         return;
@@ -2211,6 +2386,11 @@ void meson_output_gpio(int pin, int value)
     int shift = meson_gpio_shift(pin);
     int offset = meson_gpio_out_offset(pin);
 
+    if (meson_is_a9) {
+        meson_a9_output_gpio(pin, value);
+        return;
+    }
+
     if (!meson_gpio_mapped() || shift < 0 || offset < 0)
         return;
 
@@ -2221,6 +2401,9 @@ int meson_input_gpio(int pin)
 {
     int shift = meson_gpio_shift(pin);
     int offset = meson_gpio_in_offset(pin);
+
+    if (meson_is_a9)
+        return meson_a9_input_gpio(pin);
 
     if (!meson_gpio_mapped() || shift < 0 || offset < 0)
         return 0;
@@ -2236,9 +2419,11 @@ int meson_setup(void)
         return SETUP_DEVMEM_FAIL;
 
     meson_gpio_map = (uint32_t *)mmap(NULL, BLOCK_SIZE, PROT_READ|PROT_WRITE,
-                                      MAP_SHARED, mem_fd, MESON_GPIO_BASE_ADDR);
+                                      MAP_SHARED, mem_fd,
+                                      meson_is_a9 ? MESON_A9_PERIPHS_BASE_ADDR : MESON_GPIO_BASE_ADDR);
     meson_gpioao_map = (uint32_t *)mmap(NULL, BLOCK_SIZE, PROT_READ|PROT_WRITE,
-                                        MAP_SHARED, mem_fd, MESON_GPIO_AO_BASE_ADDR);
+                                        MAP_SHARED, mem_fd,
+                                        meson_is_a9 ? MESON_A9_AOBUS_BASE_ADDR : MESON_GPIO_AO_BASE_ADDR);
     close(mem_fd);
 
     if (meson_gpio_map == MAP_FAILED || meson_gpioao_map == MAP_FAILED) {
@@ -3940,6 +4125,7 @@ int bpi_piGpioLayout (void)
   bpi_found_mtk_mt7622 = 0;
   bpi_found_sun50iw9 = 0;
   bpi_found_meson = 0;
+  meson_is_a9 = 0;
   bpi_found_spacemit = 0;
   spacemit_is_k3 = 0;
   bpi_found_renesas = 0;
@@ -4013,7 +4199,9 @@ int bpi_get_rpi_info(rpi_info *info)
     bpi_found_meson = (board->model == BPI_MODEL_M2S ||
                        board->model == BPI_MODEL_CM4IO ||
                        board->model == BPI_MODEL_M5 ||
-                       board->model == BPI_MODEL_M2PRO);
+                       board->model == BPI_MODEL_M2PRO ||
+                       board->model == BPI_MODEL_CM9);
+    meson_is_a9 = (board->model == BPI_MODEL_CM9);
     bpi_found_spacemit = (board->model == BPI_MODEL_F3 ||
                            board->model == BPI_MODEL_CM6 ||
                            board->model == BPI_MODEL_SM10 ||

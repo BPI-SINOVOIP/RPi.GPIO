@@ -8,6 +8,7 @@ This repository adapts the familiar `RPi.GPIO` Python API to supported Banana Pi
 - Check a board: [Board Support Matrix](Board-Support-Matrix)
 - Browse every reviewed product: [Complete Board Catalog](Complete-Board-Catalog)
 - K3 Pico-ITX safe FPC subset: [K3 Pico-ITX GPIO](K3-Pico-ITX)
+- BPI-CM9 on the CM7 carrier: [BPI-CM9 GPIO](BPI-CM9)
 - Understand `BOARD` and `BCM`: [Numbering and Detection](Numbering-and-Detection)
 - Add a board: [Porting a New Board](Porting-a-New-Board)
 - Validate hardware: [Hardware Validation](Hardware-Validation)

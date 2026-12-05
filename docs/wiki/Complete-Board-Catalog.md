@@ -2,13 +2,13 @@
 
 Status date: 2026-07-19
 
-<!-- catalog-status-counts: implemented=14 alias=9 limited=23 carrier-only=6 base-covered=3 blocked=11 deferred=9 needs-review=1 out-of-scope=34 -->
+<!-- catalog-status-counts: implemented=14 alias=9 limited=24 carrier-only=6 base-covered=3 blocked=11 deferred=9 needs-review=1 out-of-scope=34 -->
 
 This is the normalized public product inventory used by both Banana Pi GPIO repositories. It records every reviewed product even when this library is not the correct interface. Customer-private products are intentionally excluded.
 
-The catalog contains 110 products: 14 `implemented`, 9 `alias`, 23 `limited`, 6 `carrier-only`, 3 `base-covered`, 11 `blocked`, 9 `deferred`, 1 `needs-review` and 34 `out-of-scope`. See [Board Support Matrix](Board-Support-Matrix) for status definitions and engineering limits.
+The catalog contains 111 products: 14 `implemented`, 9 `alias`, 24 `limited`, 6 `carrier-only`, 3 `base-covered`, 11 `blocked`, 9 `deferred`, 1 `needs-review` and 34 `out-of-scope`. See [Board Support Matrix](Board-Support-Matrix) for status definitions and engineering limits.
 
-IDs `L01`-`L82` cover Linux boards, modules, routers and application products. IDs `O01`-`O28` preserve reviewed MCU, control, camera, radio and STEAM products that do not belong in these Pi-style Linux GPIO libraries.
+IDs `L01`-`L83` cover Linux boards, modules, routers and application products. IDs `O01`-`O28` preserve reviewed MCU, control, camera, radio and STEAM products that do not belong in these Pi-style Linux GPIO libraries.
 
 | ID | Product | SoC / platform / type | Status |
 | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ IDs `L01`-`L82` cover Linux boards, modules, routers and application products. I
 | L80 | BPI-2K3000 | Loongson 2K3000 | `blocked` |
 | L81 | BPI-3A5000 | Loongson 3A5000 | `deferred` |
 | L82 | BPI-3A6000 | Loongson 3A6000 | `deferred` |
+| L83 | BPI-CM9 + CM7 carrier | Amlogic A311Y3 / A9 | `limited` |
 | O01 | BPI-FSM1819D / FSM8191D on product page | Fortior servo controller | `out-of-scope` |
 | O02 | BPI-VP10 | Fortior FU7512L servo controller | `out-of-scope` |
 | O03 | BPI-D1 | Anyka AK3918 camera board | `out-of-scope` |

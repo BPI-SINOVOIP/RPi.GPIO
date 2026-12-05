@@ -4,7 +4,7 @@
 
 - `README.md`: short project identity, install pointer and Wiki link.
 - GitHub Wiki: user guides, Python examples, concepts, support policy, porting and validation workflows.
-- `Complete-Board-Catalog.md`: normalized 110-product inventory and explicit scope decision.
+- `Complete-Board-Catalog.md`: normalized 111-product inventory and explicit scope decision.
 - `docs/banana-pi-io-porting-plan-20260601.md`: detailed implementation evidence and active engineering queue.
 - Code: final truth for detection aliases, maps and backend selection.
 - Hardware logs: final truth for runtime validation; never replace them with documentation claims.
