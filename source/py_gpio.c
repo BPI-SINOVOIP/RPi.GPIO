@@ -1051,8 +1051,11 @@ PyMODINIT_FUNC init_GPIO(void)
    Py_INCREF(&PWMType);
    PyModule_AddObject(module, "PWM", (PyObject*)&PWMType);
 
+#if PY_VERSION_HEX < 0x03070000
+   // Python 3.7+ always initialises the GIL; PyEval_ThreadsInitialized() was removed in Python 3.13
    if (!PyEval_ThreadsInitialized())
       PyEval_InitThreads();
+#endif
 
    // register exit functions - last declared is called first
    if (Py_AtExit(cleanup) != 0)
